@@ -47,7 +47,7 @@ public class Usuario {
     }
 
     public void setRol(String rol) {
-        if (!rol.equals("ADMIN") && !rol.equals("ANALISTA")) {
+        if (rol == null || (!rol.equals("ADMIN") && !rol.equals("ANALISTA"))) {
             throw new IllegalArgumentException("Rol inválido");
         }
         this.rol = rol;

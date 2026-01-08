@@ -6,6 +6,7 @@ import ec.edu.sistemalicencias.controller.LicenciaController;
 import ec.edu.sistemalicencias.model.entities.Conductor;
 import ec.edu.sistemalicencias.model.entities.Licencia;
 import ec.edu.sistemalicencias.model.entities.PruebaPsicometrica;
+import ec.edu.sistemalicencias.model.entities.Usuario;
 import ec.edu.sistemalicencias.model.exceptions.LicenciaException;
 import ec.edu.sistemalicencias.util.PDFGenerator;
 
@@ -30,7 +31,7 @@ public class MainView extends JFrame {
 
     // Controlador del sistema
     private final LicenciaController controller;
-
+    private final Usuario usuarioLogueado;
     // Componentes de la interfaz
     private JPanel mainPanel;
     private JButton btnGestionConductores;
@@ -44,21 +45,29 @@ public class MainView extends JFrame {
     /**
      * Constructor de la vista principal
      */
-    public MainView() {
+    public MainView(Usuario usuario) {
+        this.usuarioLogueado = usuario;
         this.controller = new LicenciaController();
 
-        // Inicializar componentes programáticamente
         inicializarComponentes();
-
-        setTitle("Sistema de Licencias de Conducir - Ecuador");
-        setContentPane(mainPanel);
-        setSize(800, 600);
-        setMinimumSize(new Dimension(800, 600));
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
         configurarEventos();
         configurarEstilos();
+        configurarPermisosPorRol();
+
+        setTitle("Sistema de Licencias - " + usuario.getRol());
+        setContentPane(mainPanel);
+        setSize(800, 600);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+    }
+
+    private void configurarPermisosPorRol() {
+        if ("ANALISTA".equals(usuarioLogueado.getRol())) {
+            // Ejemplo: restringir módulos
+            btnGestionConductores.setEnabled(false);
+            btnEmitirLicencia.setEnabled(false);
+            btnValidarDocumentos.setEnabled(false);
+        }
     }
 
     /**
@@ -494,4 +503,5 @@ public class MainView extends JFrame {
     public JComponent $$$getRootComponent$$$() {
         return mainPanel;
     }
+
 }

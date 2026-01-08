@@ -11,9 +11,37 @@ import java.sql.ResultSet;
 
 public class UsuarioDAO  {
     private final DatabaseConfig dbConfig;
-    public UsuarioDAO(DatabaseConfig dbConfig) {
-
+    public UsuarioDAO() {
         this.dbConfig = DatabaseConfig.getInstance();
+    }
+
+
+    public Usuario login(String username, String password) throws BaseDatosException {
+        String sql = "SELECT * FROM usuarios WHERE username = ? AND password = ? AND estado = true";
+
+        try (
+                Connection conn = dbConfig.obtenerConexion();
+                PreparedStatement stmt = conn.prepareStatement(sql)
+        ) {
+            stmt.setString(1, username);
+            stmt.setString(2, password);
+
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                Usuario usuario = new Usuario();
+                usuario.setId(rs.getLong("id"));
+                usuario.setUsername(rs.getString("username"));
+                usuario.setPassword(rs.getString("password"));
+                usuario.setRol(rs.getString("rol"));
+                usuario.setEstado(rs.getBoolean("estado"));
+                return usuario;
+            }
+
+            return null; // login inválido
+        } catch (Exception e) {
+            throw new BaseDatosException("Error al iniciar sesión", e);
+        }
     }
 
 
