@@ -10,39 +10,37 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
 public class UsuarioDAO  {
-    private final DatabaseConfig dbConfig;
-    public UsuarioDAO() {
-        this.dbConfig = DatabaseConfig.getInstance();
-    }
-
-
     public Usuario login(String username, String password) throws BaseDatosException {
-        String sql = "SELECT * FROM usuarios WHERE username = ? AND password = ? AND estado = true";
+        String sql = "SELECT * FROM usuarios WHERE usuario = ? AND contrasena = ?";
 
-        try (
-                Connection conn = dbConfig.obtenerConexion();
-                PreparedStatement stmt = conn.prepareStatement(sql)
-        ) {
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setString(1, username);
             stmt.setString(2, password);
 
             ResultSet rs = stmt.executeQuery();
 
             if (rs.next()) {
-                Usuario usuario = new Usuario();
-                usuario.setId(rs.getLong("id"));
-                usuario.setUsername(rs.getString("username"));
-                usuario.setPassword(rs.getString("password"));
-                usuario.setRol(rs.getString("rol"));
-                usuario.setEstado(rs.getBoolean("estado"));
-                return usuario;
+                Usuario u = new Usuario();
+                u.setId(rs.getLong("id"));
+                u.setNombre(rs.getString("nombre"));
+                u.setUsuario(rs.getString("usuario"));
+                u.setContrasena(rs.getString("contrasena"));
+                u.setRol(rs.getString("rol"));
+                return u;
             }
 
-            return null; // login inválido
+            return null;
+
         } catch (Exception e) {
-            throw new BaseDatosException("Error al iniciar sesión", e);
+            throw new BaseDatosException("Error al iniciar sesión: " + e.getMessage());
         }
     }
+
+
+
+
 
 
     public Long guardar(Usuario usuario)throws BaseDatosException{
@@ -62,7 +60,7 @@ public class UsuarioDAO  {
         ResultSet rs = null;
 
         try {
-            conn = dbConfig.obtenerConexion();
+
             stmt = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS);
             stmt.setString(1, usuario.getUsername());
             stmt.setString(2, usuario.getPassword());
@@ -97,7 +95,7 @@ public class UsuarioDAO  {
         PreparedStatement stmt=null;
 
         try {
-            conn = dbConfig.obtenerConexion();
+
             stmt = conn.prepareStatement(sql);
             stmt.setString(1, usuario.getUsername());
             stmt.setString(2, usuario.getPassword());
@@ -122,7 +120,7 @@ public class UsuarioDAO  {
         PreparedStatement stmt = null;
 
         try {
-            conn = dbConfig.obtenerConexion();
+
             stmt = conn.prepareStatement(sql);
             stmt.setLong(1, id);
 

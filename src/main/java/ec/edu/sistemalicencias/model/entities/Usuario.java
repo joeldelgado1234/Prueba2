@@ -62,5 +62,12 @@ public class Usuario {
     }
 
 
+    public void setContrasena(String contrasena) {
+    }
 
+    public void setUsuario(String usuario) {
+    }
+
+    public void setNombre(String nombre) {
+    }
 }

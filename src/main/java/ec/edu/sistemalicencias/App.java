@@ -10,9 +10,9 @@ public class App {
         Connection con = DatabaseConfig.getConnection();
 
         if (con != null) {
-            System.out.println("✔ Conexión exitosa a PostgreSQL");
+            System.out.println("Conexión exitosa a PostgreSQL");
         } else {
-            System.out.println("❌ Falló la conexión");
+            System.out.println("Falló la conexión");
         }
     }
 }
