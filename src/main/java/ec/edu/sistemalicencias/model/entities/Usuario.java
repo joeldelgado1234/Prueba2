@@ -3,14 +3,12 @@ package ec.edu.sistemalicencias.model.entities;
 public class Usuario {
 
     private Long id;
-    private String username;
-    private String password;
+    private String nombre;
+    private String usuario;
+    private String contrasena;
     private String rol; // ADMIN o ANALISTA
-    private boolean estado;
 
-    public Usuario() {
-        this.estado = true;
-    }
+
 
     public Long getId() {
         return id;
@@ -20,26 +18,37 @@ public class Usuario {
         this.id = id;
     }
 
-    public String getUsername() {
-        return username;
+    public String getNombre() {
+        return nombre;
     }
 
-    public void setUsername(String username) {
-        if (username == null || username.trim().isEmpty()) {
+    public void setNombre(String nombre) {
+        if (nombre == null || nombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre no puede estar vacío");
+        }
+        this.nombre = nombre.trim();
+    }
+
+    public String getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(String usuario) {
+        if (usuario == null || usuario.trim().isEmpty()) {
             throw new IllegalArgumentException("El usuario no puede estar vacío");
         }
-        this.username = username.trim();
+        this.usuario = usuario.trim();
     }
 
-    public String getPassword() {
-        return password;
+    public String getContrasena() {
+        return contrasena;
     }
 
-    public void setPassword(String password) {
-        if (password == null || password.trim().isEmpty()) {
+    public void setContrasena(String contrasena) {
+        if (contrasena == null || contrasena.trim().isEmpty()) {
             throw new IllegalArgumentException("La contraseña no puede estar vacía");
         }
-        this.password = password;
+        this.contrasena = contrasena;
     }
 
     public String getRol() {
@@ -53,21 +62,5 @@ public class Usuario {
         this.rol = rol;
     }
 
-    public boolean isEstado() {
-        return estado;
-    }
 
-    public void setEstado(boolean estado) {
-        this.estado = estado;
-    }
-
-
-    public void setContrasena(String contrasena) {
-    }
-
-    public void setUsuario(String usuario) {
-    }
-
-    public void setNombre(String nombre) {
-    }
 }

@@ -1,17 +1,18 @@
 package ec.edu.sistemalicencias.controller;
 
-import ec.edu.sistemalicencias.dao.UsuarioDAO;
 import ec.edu.sistemalicencias.model.entities.Usuario;
-import ec.edu.sistemalicencias.model.exceptions.BaseDatosException;
-
+import ec.edu.sistemalicencias.service.UsuarioService;
 
 public class AuthController {
-    private final UsuarioDAO usuarioDAO;
+
+    private UsuarioService usuarioService;
 
     public AuthController() {
-        this.usuarioDAO = new UsuarioDAO();
+        usuarioService = new UsuarioService();
     }
-    public Usuario login(String username, String password) throws BaseDatosException {
-        return usuarioDAO.login(username, password);
+
+    public Usuario login(String usuario, String contrasena) {
+        return usuarioService.login(usuario, contrasena);
     }
 }
+
