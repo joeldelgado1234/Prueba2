@@ -8,6 +8,8 @@ import ec.edu.sistemalicencias.model.interfaces.Persistible;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UsuarioDAO  {
     private final DatabaseConfig dbConfig;
@@ -33,6 +35,8 @@ public class UsuarioDAO  {
                 usuario.setId(rs.getLong("id"));
                 usuario.setUsername(rs.getString("username"));
                 usuario.setPassword(rs.getString("password"));
+                usuario.setNombres(rs.getString("nombres"));
+                usuario.setApellidos(rs.getString("apellidos"));
                 usuario.setRol(rs.getString("rol"));
                 usuario.setEstado(rs.getBoolean("estado"));
                 return usuario;
@@ -42,6 +46,61 @@ public class UsuarioDAO  {
         } catch (Exception e) {
             throw new BaseDatosException("Error al iniciar sesión", e);
         }
+    }
+
+    public List<Usuario> listarTodos() {
+        List<Usuario> lista = new ArrayList<>();
+        String sql = "SELECT * FROM usuarios";
+
+        try (
+                Connection conn = dbConfig.obtenerConexion();
+                PreparedStatement stmt = conn.prepareStatement(sql);
+                ResultSet rs = stmt.executeQuery()
+        ) {
+            while (rs.next()) {
+                Usuario u = new Usuario();
+                u.setId(rs.getLong("id"));
+                u.setUsername(rs.getString("username"));
+                u.setPassword(rs.getString("password"));
+                u.setNombres(rs.getString("nombres"));
+                u.setApellidos(rs.getString("apellidos"));
+                u.setRol(rs.getString("rol"));
+                u.setEstado(rs.getBoolean("estado"));
+                lista.add(u);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Error al listar usuarios", e);
+        }
+
+        return lista;
+    }
+
+    public Usuario buscarPorUsername(String username) {
+        String sql = "SELECT * FROM usuarios WHERE username = ?";
+
+        try (Connection conn = dbConfig.obtenerConexion();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, username);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                Usuario u = new Usuario();
+                u.setId(rs.getLong("id"));
+                u.setUsername(rs.getString("username"));
+                u.setPassword(rs.getString("password"));
+                u.setNombres(rs.getString("nombres"));
+                u.setApellidos(rs.getString("apellidos"));
+                u.setRol(rs.getString("rol"));
+                u.setEstado(rs.getBoolean("estado"));
+                return u;
+            }
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error en login", e);
+        }
+
+        return null;
     }
 
 
@@ -90,27 +149,26 @@ public class UsuarioDAO  {
     }
 
     private void actualizar(Usuario usuario){
-        String sql="UPDATE usuarios SET username=?, password=?, rol=?, estado=? WHERE id=?";
-        // Implementar actualización similar a insertar
+        String sql = """
+        UPDATE usuarios 
+        SET username=?, password=?, nombres=?, apellidos=?, rol=?, estado=? 
+        WHERE id=?
+        """;
 
-        Connection conn=null;
-        PreparedStatement stmt=null;
+        try (Connection conn = dbConfig.obtenerConexion();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-        try {
-            conn = dbConfig.obtenerConexion();
-            stmt = conn.prepareStatement(sql);
             stmt.setString(1, usuario.getUsername());
             stmt.setString(2, usuario.getPassword());
-            stmt.setString(3, usuario.getRol());
-            stmt.setBoolean(4, usuario.isEstado());
-            stmt.setLong(5, usuario.getId());
+            stmt.setString(3, usuario.getNombres());
+            stmt.setString(4, usuario.getApellidos());
+            stmt.setString(5, usuario.getRol());
+            stmt.setBoolean(6, usuario.isEstado());
+            stmt.setLong(7, usuario.getId());
 
             stmt.executeUpdate();
         } catch (Exception e) {
             throw new RuntimeException("Error al actualizar el usuario: " + e.getMessage(), e);
-        } finally {
-            try { if (stmt != null) stmt.close(); } catch (Exception ignored) {}
-            try { if (conn != null) conn.close(); } catch (Exception ignored) {}
         }
     }
 
@@ -147,5 +205,7 @@ public class UsuarioDAO  {
             if (conn != null) conn.close();
         } catch (Exception ignored) {}
     }
+
+
 
 }

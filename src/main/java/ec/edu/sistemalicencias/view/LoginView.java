@@ -17,15 +17,18 @@ public class LoginView extends JFrame {
     private JPasswordField txtPassword;
     private JButton LOGINButton;
 
+
     private AuthController authController;
 
     public LoginView() {
         authController = new AuthController();
-        setContentPane(mainPanel);
         setTitle("Login - Sistema de Licencias");
+        setContentPane(mainPanel);
+
+        setSize(420, 320);          // 👈 TAMAÑO PERFECTO
+        setResizable(false);        // 👈 No deformar
+        setLocationRelativeTo(null); // 👈 Centrado
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        pack();
-        setLocationRelativeTo(null);
 
         LOGINButton.addActionListener(e -> autenticar());
     }
@@ -53,8 +56,9 @@ public class LoginView extends JFrame {
 
                 // Redirección por rol
                 if ("ADMIN".equals(u.getRol())) {
-                    // new UsuarioView(u).setVisible(true);
+                    new UsuarioView().setVisible(true);
                 } else {
+                    new MainView(u).setVisible(true);
                     // new UsuarioViewAnalista(u).setVisible(true);
                 }
 

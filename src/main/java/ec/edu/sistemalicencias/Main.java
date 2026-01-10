@@ -43,6 +43,7 @@ public class Main {
             // Iniciar ventana principal
             LoginView loginView = new LoginView();
             loginView.setVisible(true);
+
         });
     }
 
