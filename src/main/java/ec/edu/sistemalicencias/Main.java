@@ -27,7 +27,6 @@ public class Main {
             System.err.println("No se pudo establecer el Look and Feel: " + e.getMessage());
         }
 
-        // Verificar conexión a base de datos
         DatabaseConfig dbConfig = DatabaseConfig.getInstance();
 
         SwingUtilities.invokeLater(() -> {

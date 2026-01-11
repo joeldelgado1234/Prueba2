@@ -52,7 +52,6 @@ public class MainView extends JFrame {
         inicializarComponentes();
         configurarEventos();
         configurarEstilos();
-        configurarPermisosPorRol();
 
         setTitle("Sistema de Licencias - " + usuario.getRol());
         setContentPane(mainPanel);
@@ -63,7 +62,7 @@ public class MainView extends JFrame {
 
     private void configurarPermisosPorRol() {
         if ("ANALISTA".equals(usuarioLogueado.getRol())) {
-            // Ejemplo: restringir módulos
+
             btnGestionConductores.setEnabled(false);
             btnEmitirLicencia.setEnabled(false);
             btnValidarDocumentos.setEnabled(false);

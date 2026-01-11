@@ -1,3 +1,4 @@
+
 package ec.edu.sistemalicencias.util;
 
 import com.itextpdf.text.*;
@@ -17,11 +18,12 @@ import java.util.List;
  */
 public class UsuariosPDFGenerator {
 
+    // ======================== FUENTES ========================
     private static final Font FONT_TITULO =
             FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, BaseColor.DARK_GRAY);
 
     private static final Font FONT_SUBTITULO =
-            FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, BaseColor.BLUE);
+            FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, new BaseColor(0, 82, 204)); // azul más legible
 
     private static final Font FONT_NORMAL =
             FontFactory.getFont(FontFactory.HELVETICA, 10, BaseColor.BLACK);
@@ -29,13 +31,21 @@ public class UsuariosPDFGenerator {
     private static final Font FONT_HEADER =
             FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, BaseColor.WHITE);
 
+    private static final Font FONT_PIE =
+            FontFactory.getFont(FontFactory.HELVETICA, 8, BaseColor.GRAY);
+
+    // ======================== API ========================
     /**
      * Genera el reporte PDF de usuarios
+     *
+     * @param usuarios    lista de usuarios a reportar
+     * @param rutaArchivo ruta completa del archivo PDF de salida (ej: "C:/reportes/usuarios.pdf")
      */
     public static void generarReporteUsuarios(List<Usuario> usuarios, String rutaArchivo)
             throws Exception {
 
-        Document documento = new Document(PageSize.A4.rotate());
+        // Documento A4 apaisado con márgenes de 36 pts (≈ 0.5")
+        Document documento = new Document(PageSize.A4.rotate(), 36, 36, 36, 36);
         PdfWriter.getInstance(documento, new FileOutputStream(rutaArchivo));
         documento.open();
 
@@ -50,13 +60,9 @@ public class UsuariosPDFGenerator {
 
     private static void agregarEncabezado(Document documento) throws DocumentException {
 
-        Paragraph titulo = new Paragraph("REPÚBLICA DEL ECUADOR", FONT_TITULO);
+        Paragraph titulo = new Paragraph("USUARIOS", FONT_TITULO);
         titulo.setAlignment(Element.ALIGN_CENTER);
         documento.add(titulo);
-
-        Paragraph subtitulo = new Paragraph("AGENCIA NACIONAL DE TRÁNSITO", FONT_SUBTITULO);
-        subtitulo.setAlignment(Element.ALIGN_CENTER);
-        documento.add(subtitulo);
 
         Paragraph reporte = new Paragraph("REPORTE GENERAL DE USUARIOS DEL SISTEMA", FONT_SUBTITULO);
         reporte.setAlignment(Element.ALIGN_CENTER);
@@ -65,7 +71,7 @@ public class UsuariosPDFGenerator {
         documento.add(reporte);
 
         LineSeparator linea = new LineSeparator();
-        linea.setLineColor(BaseColor.BLUE);
+        linea.setLineColor(new BaseColor(0, 82, 204)); // azul consistente
         documento.add(linea);
         documento.add(Chunk.NEWLINE);
     }
@@ -75,12 +81,16 @@ public class UsuariosPDFGenerator {
     private static void agregarTablaUsuarios(Document documento, List<Usuario> usuarios)
             throws DocumentException {
 
-        PdfPTable tabla = new PdfPTable(7);
+        // *** OJO: 6 columnas coherentes con los encabezados y las celdas ***
+        PdfPTable tabla = new PdfPTable(6);
         tabla.setWidthPercentage(100);
         tabla.setSpacingBefore(10);
+        tabla.setKeepTogether(false); // permite quebrar a la siguiente página si es necesario
 
-        tabla.setWidths(new float[]{1, 3, 3, 3, 3, 2, 2});
+        // Anchos relativos por columna (deben ser 6 valores)
+        tabla.setWidths(new float[]{1.2f, 3f, 3f, 3f, 2.2f, 2f});
 
+        // Encabezados (6)
         agregarEncabezadoTabla(tabla, "ID");
         agregarEncabezadoTabla(tabla, "Nombres");
         agregarEncabezadoTabla(tabla, "Apellidos");
@@ -88,12 +98,16 @@ public class UsuariosPDFGenerator {
         agregarEncabezadoTabla(tabla, "Rol");
         agregarEncabezadoTabla(tabla, "Estado");
 
+        // Marca que la primera fila es encabezado (se repetirá si la tabla se quiebra)
+        tabla.setHeaderRows(1);
+
+        // Filas
         for (Usuario u : usuarios) {
-            tabla.addCell(celda(u.getId().toString()));
-            tabla.addCell(celda(u.getNombres()));
-            tabla.addCell(celda(u.getApellidos()));
-            tabla.addCell(celda(u.getUsername()));
-            tabla.addCell(celda(u.getRol()));
+            tabla.addCell(celda(String.valueOf(u.getId())));
+            tabla.addCell(celda(nvl(u.getNombres())));
+            tabla.addCell(celda(nvl(u.getApellidos())));
+            tabla.addCell(celda(nvl(u.getUsername())));
+            tabla.addCell(celda(nvl(u.getRol())));
             tabla.addCell(celda(u.isEstado() ? "Activo" : "Inactivo"));
         }
 
@@ -102,15 +116,19 @@ public class UsuariosPDFGenerator {
 
     private static void agregarEncabezadoTabla(PdfPTable tabla, String texto) {
         PdfPCell celda = new PdfPCell(new Phrase(texto, FONT_HEADER));
-        celda.setBackgroundColor(BaseColor.BLUE);
+        celda.setBackgroundColor(new BaseColor(0, 82, 204)); // azul más legible
         celda.setHorizontalAlignment(Element.ALIGN_CENTER);
-        celda.setPadding(5);
+        celda.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        celda.setPadding(6);
+        celda.setBorderWidth(0.5f);
         tabla.addCell(celda);
     }
 
     private static PdfPCell celda(String texto) {
         PdfPCell celda = new PdfPCell(new Phrase(texto, FONT_NORMAL));
         celda.setPadding(5);
+        celda.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        celda.setBorderWidth(0.5f);
         return celda;
     }
 
@@ -125,7 +143,7 @@ public class UsuariosPDFGenerator {
 
         Paragraph pie = new Paragraph(
                 "Reporte generado automáticamente por el Sistema de Licencias de Conducir del Ecuador",
-                FontFactory.getFont(FontFactory.HELVETICA, 8, BaseColor.GRAY)
+                FONT_PIE
         );
         pie.setAlignment(Element.ALIGN_CENTER);
         pie.setSpacingBefore(10);
@@ -136,9 +154,16 @@ public class UsuariosPDFGenerator {
                         java.time.LocalDateTime.now().format(
                                 DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
                         ),
-                FontFactory.getFont(FontFactory.HELVETICA, 8, BaseColor.GRAY)
+                FONT_PIE
         );
         fecha.setAlignment(Element.ALIGN_CENTER);
         documento.add(fecha);
+    }
+
+    // ================= UTILIDADES =================
+
+    /** Devuelve "" si el texto es null (para evitar "null" en el PDF). */
+    private static String nvl(String s) {
+        return s == null ? "" : s;
     }
 }

@@ -113,40 +113,40 @@ public class UsuarioDAO  {
         }
     }
 
-    private Long insertar(Usuario usuario) throws BaseDatosException{
-        String sql="INSERT INTO usuarios (username,password,rol,estado) VALUES (?,?,?,?)";
+    private Long insertar(Usuario usuario) throws BaseDatosException {
+        String sql = """
+        INSERT INTO usuarios 
+        (username, password, nombres, apellidos, rol, estado)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """;
 
-        Connection conn = null;
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
+        try (Connection conn = dbConfig.obtenerConexion();
+             PreparedStatement stmt = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
 
-        try {
-            conn = dbConfig.obtenerConexion();
-            stmt = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS);
             stmt.setString(1, usuario.getUsername());
             stmt.setString(2, usuario.getPassword());
-            stmt.setString(3, usuario.getRol());
-            stmt.setBoolean(4, usuario.isEstado());
+            stmt.setString(3, usuario.getNombres());
+            stmt.setString(4, usuario.getApellidos());
+            stmt.setString(5, usuario.getRol());
+            stmt.setBoolean(6, usuario.isEstado());
 
-            int filasAfectadas = stmt.executeUpdate();
-            if (filasAfectadas == 0) {
-                throw new BaseDatosException("No se pudo insertar el usuario.");
+            int filas = stmt.executeUpdate();
+            if (filas == 0) {
+                throw new BaseDatosException("No se pudo insertar el usuario");
             }
 
-            rs = stmt.getGeneratedKeys();
+            ResultSet rs = stmt.getGeneratedKeys();
             if (rs.next()) {
                 return rs.getLong(1);
             } else {
-                throw new BaseDatosException("No se pudo obtener el ID generado.");
+                throw new BaseDatosException("No se generó el ID del usuario");
             }
+
         } catch (Exception e) {
-            throw new BaseDatosException("Error al insertar el usuario: " + e.getMessage(), e);
-        } finally {
-            try { if (rs != null) rs.close(); } catch (Exception ignored) {}
-            try { if (stmt != null) stmt.close(); } catch (Exception ignored) {}
-            try { if (conn != null) conn.close(); } catch (Exception ignored) {}
+            throw new BaseDatosException("Error al insertar usuario", e);
         }
     }
+
 
     private void actualizar(Usuario usuario){
         String sql = """
